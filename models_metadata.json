@@ -1,0 +1,112 @@
+{
+  "random_forest": {
+    "name": "Random Forest",
+    "accuracy": 97.35228876789675,
+    "precision": 97.38897025445384,
+    "recall": 97.31935886066367,
+    "f1_score": 97.3472418937769,
+    "training_time": 23.53469204902649,
+    "class_metrics": {
+      "legitimate": {
+        "precision": 0.9668391796051371,
+        "recall": 0.9825463612279881,
+        "f1-score": 0.9746294900778699,
+        "support": 25668.0
+      },
+      "phishing": {
+        "precision": 0.9809402254839396,
+        "recall": 0.9638408159852855,
+        "f1-score": 0.972315347797668,
+        "support": 23922.0
+      }
+    }
+  },
+  "xgboost": {
+    "name": "XGBoost",
+    "accuracy": 96.17261544666263,
+    "precision": 96.25314844838498,
+    "recall": 96.11554434802308,
+    "f1_score": 96.16300360231716,
+    "training_time": 0.8887851238250732,
+    "class_metrics": {
+      "legitimate": {
+        "precision": 0.9501211937585214,
+        "recall": 0.9773648122175471,
+        "f1-score": 0.9635504685819635,
+        "support": 25668.0
+      },
+      "phishing": {
+        "precision": 0.9749417752091779,
+        "recall": 0.9449460747429145,
+        "f1-score": 0.9597096034643797,
+        "support": 23922.0
+      }
+    }
+  },
+  "logistic_regression": {
+    "name": "Logistic Regression",
+    "accuracy": 87.59225650332728,
+    "precision": 88.88004596477542,
+    "recall": 87.9222714589128,
+    "f1_score": 87.54316824498099,
+    "training_time": 14.954757928848267,
+    "class_metrics": {
+      "legitimate": {
+        "precision": 0.9689076841751165,
+        "recall": 0.7854916627707652,
+        "f1-score": 0.8676119370871614,
+        "support": 25668.0
+      },
+      "phishing": {
+        "precision": 0.8086932351203919,
+        "recall": 0.972953766407491,
+        "f1-score": 0.8832514278124585,
+        "support": 23922.0
+      }
+    }
+  },
+  "svm": {
+    "name": "Support Vector Machine",
+    "accuracy": 88.09437386569873,
+    "precision": 89.2090906588823,
+    "recall": 88.40190852857106,
+    "f1_score": 88.0566232137892,
+    "training_time": 2.564718008041382,
+    "class_metrics": {
+      "legitimate": {
+        "precision": 0.9675877732563641,
+        "recall": 0.7966729001090852,
+        "f1-score": 0.8738515448057775,
+        "support": 25668.0
+      },
+      "phishing": {
+        "precision": 0.816594039921282,
+        "recall": 0.9713652704623359,
+        "f1-score": 0.8872809194700065,
+        "support": 23922.0
+      }
+    }
+  },
+  "decision_tree": {
+    "name": "Decision Tree",
+    "accuracy": 96.44888082274652,
+    "precision": 96.46822662631051,
+    "recall": 96.42407101949968,
+    "f1_score": 96.44290245928391,
+    "training_time": 2.1211867332458496,
+    "class_metrics": {
+      "legitimate": {
+        "precision": 0.9605471007513003,
+        "recall": 0.9712872058594358,
+        "f1-score": 0.9658872982972706,
+        "support": 25668.0
+      },
+      "phishing": {
+        "precision": 0.9688174317749101,
+        "recall": 0.9571942145305576,
+        "f1-score": 0.9629707508884076,
+        "support": 23922.0
+      }
+    }
+  }
+}

@@ -1,0 +1,1449 @@
+================================================================================
+PHISHGUARD AI - PROJECT SOURCE CODE REPORT
+================================================================================
+
+
+[SECTION: BACKEND: app.py]
+--------------------------------------------------------------------------------
+from flask import Flask, request, render_template, jsonify
+from flask_cors import CORS
+from urllib.parse import urlparse
+import os
+import pickle
+import json
+import pandas as pd
+from datetime import datetime
+
+# Import from our new feature extraction module
+from feature_extraction import extract_features, WHITELIST, check_url_existence, analyze_page_content, get_domain_reputation, get_domain_age
+
+
+app = Flask(__name__)
+CORS(app)  # Crucial: Allows Chrome Extension to talk to Python
+
+
+# Load all 5 trained models
+def load_all_models():
+    """Load all 5 ML models with proper error handling."""
+    models = {}
+    model_names = ['random_forest', 'xgboost', 'logistic_regression', 'svm', 'decision_tree']
+    
+    try:
+        for model_name in model_names:
+            with open(f'model_{model_name}.pkl', 'rb') as file:
+                models[model_name] = pickle.load(file)
+        
+        # Load model metadata (performance metrics)
+        with open('models_metadata.json', 'r') as f:
+            metadata = json.load(f)
+        
+        print("✅ PRO SYSTEM ONLINE: Multi-Model Protection Active (5 Models Loaded)")
+        return models, metadata
+    except FileNotFoundError as e:
+        print(f"❌ Error: Model file not found: {e}")
+        print("   Please run 'python train_model.py' to train the models first.")
+        return None, None
+
+
+models, models_metadata = load_all_models()
+
+
+
+def get_security_signals(features_df):
+    """
+    Identify specific security signals from extracted features.
+    
+    Returns a list of dictionaries: [{"type": "warning|success", "message": "..."}]
+    """
+    signals = []
+    f = features_df.iloc[0]
+    
+    # Connection Security
+    if f['has_https'] == 1:
+        signals.append({"type": "success", "icon": "fa-lock", "label": "Connection", "message": "Uses secure HTTPS protocol"})
+    else:
+        signals.append({"type": "warning", "icon": "fa-unlock", "label": "Connection", "message": "uses unsecured HTTP protocol"})
+        
+    # Domain Trust
+    if f['is_trusted_domain'] == 1:
+        signals.append({"type": "success", "icon": "fa-check-double", "label": "Trust", "message": "Known trusted or educational domain"})
+    
+    # Suspicious Length
+    if f['url_length'] > 100:
+        signals.append({"type": "warning", "icon": "fa-ruler", "label": "Length", "message": "Extremely long URL (typical of phishing)"})
+        
+    # Randomness/DGA
+    if f['entropy_of_url'] > 4.5:
+        signals.append({"type": "warning", "icon": "fa-shuffle", "label": "Randomness", "message": "High URL randomness detected (DGA risk)"})
+        
+    # Special Characters/Keywords
+    if f['number_of_special_characters_in_subdomain'] == 1:
+        signals.append({"type": "warning", "icon": "fa-key", "label": "Keywords", "message": "Contains sensitive keywords (login, secure, etc.)"})
+        
+    # Subdomains
+    if f['number_of_subdomains'] > 3:
+        signals.append({"type": "warning", "icon": "fa-sitemap", "label": "Structure", "message": "Unusual number of subdomains detected"})
+
+    # Dots in Domain
+    if f['number_of_dots_in_domain'] > 2:
+        signals.append({"type": "warning", "icon": "fa-ellipsis", "label": "Domain", "message": "Suspicious dot usage in domain name"})
+
+    return signals
+
+
+def get_content_signals(content_results):
+    """Convert content analysis results into security signals."""
+    signals = []
+    if content_results.get("has_login_form"):
+        signals.append({"type": "warning", "icon": "fa-right-to-bracket", "label": "Form", "message": "Login form detected on site"})
+    if content_results.get("has_password_input"):
+        signals.append({"type": "warning", "icon": "fa-key", "label": "Sensitive", "message": "Password input field detected"})
+    if content_results.get("has_external_action"):
+        signals.append({"type": "warning", "icon": "fa-share-from-square", "label": "Action", "message": "Form submits data to external domain"})
+    if content_results.get("has_iframe"):
+        signals.append({"type": "warning", "icon": "fa-clone", "label": "Capture", "message": "Embedded iframe (possible UI redress)"})
+    return signals
+
+
+import threading
+
+# Global lock for file access
+log_lock = threading.Lock()
+
+def log_scan(url, result, is_whitelisted):
+    """Log a scan result to a local JSON file for the dashboard in a thread-safe manner."""
+    history_file = 'scans_history.json'
+    
+    with log_lock:
+        try:
+            history = []
+            if os.path.exists(history_file) and os.path.getsize(history_file) > 0:
+                try:
+                    with open(history_file, 'r', encoding='utf-8') as f:
+                        history = json.load(f)
+                    if not isinstance(history, list):
+                        history = []
+                except (json.JSONDecodeError, ValueError):
+                    print(f"⚠️ Warning: {history_file} was corrupted. Attempting to repair and append.")
+                    # If corrupted, we'll just start fresh or try to recover
+                    history = []
+            
+            history.append({
+                "url": url,
+                "result": result,
+                "is_whitelisted": is_whitelisted,
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            })
+            
+            # Keep only last 1000 scans
+            if len(history) > 1000:
+                history = history[-1000:]
+                
+            # Use a temporary file to prevent corruption during write
+            temp_file = history_file + '.tmp'
+            with open(temp_file, 'w', encoding='utf-8') as f:
+                json.dump(history, f, indent=4)
+            
+            # Replace original with temp
+            if os.path.exists(history_file):
+                os.replace(temp_file, history_file)
+            else:
+                os.rename(temp_file, history_file)
+                
+        except Exception as e:
+            print(f"❌ Error logging scan: {e}")
+
+
+
+@app.route("/")
+def home():
+    """Render the main scanner interface."""
+    return render_template("index.html")
+
+
+@app.route("/report", methods=["POST"])
+def report_url():
+    """Handle user feedback for false positives."""
+    data = request.get_json()
+    if not data or "url" not in data:
+        return jsonify({"error": "No URL provided"}), 400
+        
+    url = data.get("url")
+    report_type = data.get("type", "false_positive")
+    
+    # Log report to a file
+    report_file = 'user_reports.json'
+    try:
+        if os.path.exists(report_file):
+            with open(report_file, 'r') as f:
+                reports = json.load(f)
+        else:
+            reports = []
+            
+        reports.append({
+            "url": url,
+            "type": report_type,
+            "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        })
+        
+        with open(report_file, 'w') as f:
+            json.dump(reports, f, indent=4)
+        return jsonify({"success": True, "message": "Report received. Thank you for helping improve PhishGuard!"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/dashboard")
+def dashboard():
+    """Render the analytics dashboard with statistics."""
+    history_file = 'scans_history.json'
+    stats = {
+        "total_scans": 0,
+        "phishing_detected": 0,
+        "safe_sites": 0,
+        "whitelisted": 0,
+        "recent_scans": []
+    }
+    
+    benchmarks = {}
+    if os.path.exists('benchmarks.json'):
+        try:
+            with open('benchmarks.json', 'r') as f:
+                benchmarks = json.load(f)
+        except Exception as e:
+            print(f"Error loading benchmarks: {e}")
+
+    with log_lock:
+        if os.path.exists(history_file):
+            try:
+                with open(history_file, 'r', encoding='utf-8') as f:
+                    history = json.load(f)
+                    stats["total_scans"] = len(history)
+                    stats["phishing_detected"] = sum(1 for s in history if "Phishing" in s["result"] or "Unsafe" in s["result"])
+                    stats["safe_sites"] = stats["total_scans"] - stats["phishing_detected"]
+                    stats["whitelisted"] = sum(1 for s in history if s.get("is_whitelisted"))
+                    stats["recent_scans"] = history[-10:] # Last 10
+                    stats["recent_scans"].reverse()
+            except Exception as e:
+                print(f"Error reading dashboard stats: {e}")
+
+            
+    return render_template("dashboard.html", stats=stats, metadata=models_metadata, benchmarks=benchmarks)
+
+
+@app.route("/health")
+def health():
+    """Health check endpoint for system status monitoring."""
+    status = {
+        "status": "healthy" if models is not None else "error",
+        "models_loaded": len(models) if models else 0,
+        "model_count": 5,
+        "whitelist_count": len(WHITELIST),
+        "features_count": 43,
+        "models": list(models.keys()) if models else []
+    }
+    return jsonify(status)
+
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    """Handle web form prediction requests with all 5 models."""
+    if models is None:
+        return render_template('output.html', 
+                             predict="Error: Models not loaded", 
+                             url_input="System Error")
+    
+    url = request.form.get("url", "")
+    
+    if not url:
+        return render_template('output.html', 
+                             predict="Error: No URL provided", 
+                             url_input="Invalid Input")
+    
+    # Check if URL exists
+    exists, error_msg = check_url_existence(url)
+    if not exists:
+        # Still log the attempt for analytics
+        log_scan(url, "Suspect / Unreachable", False)
+        return render_template('output.html', 
+                             predict="Access Error", 
+                             url_input=url,
+                             error_message=error_msg,
+                             not_exists=True)
+    
+    # Extract features and check whitelist
+    predict_data, whitelisted = extract_features(url)
+    
+    # Get predictions from all 5 models
+    model_results = []
+    
+    for model_name, model in models.items():
+        if whitelisted:
+            prediction = 0  # Safe
+            result = "Safe"
+            confidence = 100.0
+        else:
+            try:
+                prediction = model.predict(predict_data)[0]
+                result = "Phishing" if prediction == 1 else "Safe"
+                
+                # Dynamic Confidence Calculation (Real-time Analysis)
+                if hasattr(model, 'predict_proba'):
+                    probs = model.predict_proba(predict_data)[0]
+                    confidence = probs[prediction] * 100
+                elif hasattr(model, 'decision_function'):
+                    score = model.decision_function(predict_data)[0]
+                    # Map decision function to estimated confidence using sigmoid
+                    import math
+                    confidence = (1 / (1 + math.exp(-abs(score)))) * 100
+                else:
+                    confidence = 100.0
+            except Exception as e:
+                print(f"Error with {model_name}: {e}")
+                prediction = -1
+                result = "Error"
+                confidence = 0.0
+        
+        model_results.append({
+            'name': models_metadata[model_name]['name'],
+            'prediction': result,
+            'confidence': confidence,
+            'accuracy': models_metadata[model_name]['accuracy'],
+            'precision': models_metadata[model_name]['precision'],
+            'recall': models_metadata[model_name]['recall'],
+            'f1_score': models_metadata[model_name]['f1_score']
+        })
+    
+    # Determine consensus (majority vote)
+    safe_votes = sum(1 for r in model_results if r['prediction'] == 'Safe')
+    phishing_votes = sum(1 for r in model_results if r['prediction'] == 'Phishing')
+    consensus = "Safe / Legitimate" if safe_votes > phishing_votes else "Unsafe / Phishing"
+    
+    # NEW: Aggregate Phishing Probability
+    # (The chance this website is actually phishing, based on model agreement and confidence)
+    total_prob = 0
+    for r in model_results:
+        # If model predicts phishing, use its confidence. 
+        # If it predicts safe, use (100 - confidence) as phishing probability.
+        if r['prediction'] == 'Phishing':
+            total_prob += r['confidence']
+        else:
+            total_prob += (100 - r['confidence'])
+    
+    phishing_probability = total_prob / len(model_results)
+    
+    # Get security signals for explainability
+    security_signals = get_security_signals(predict_data)
+    
+    # NEW: Content Analysis (Deep Scan)
+    content_results = analyze_page_content(url)
+    content_signals = get_content_signals(content_results)
+    security_signals.extend(content_signals)
+    
+    # NEW: External Intelligence Hooks
+    reputation = get_domain_reputation(urlparse(url).netloc)
+    if reputation['status'] != 'unknown':
+        security_signals.append({"type": "warning", "icon": "fa-globe", "label": "Reputation", "message": f"Global blacklist hit: {reputation['source']}"})
+        
+    domain_age = get_domain_age(urlparse(url).netloc)
+    if domain_age['age_days'] != -1 and domain_age['age_days'] < 30:
+        security_signals.append({"type": "warning", "icon": "fa-calendar-day", "label": "Age", "message": "Domain is less than 30 days old (High Risk)"})
+    
+    # Log the scan
+    log_scan(url, consensus, whitelisted)
+    
+    return render_template('output.html', 
+                         predict=consensus,
+                         url_input=url,
+                         whitelisted=whitelisted,
+                         model_results=model_results,
+                         safe_votes=safe_votes,
+                         phishing_votes=phishing_votes,
+                         phishing_probability=phishing_probability,
+                         security_signals=security_signals)
+
+
+
+@app.route("/api/predict", methods=["POST"])
+def api_predict():
+    """
+    JSON API endpoint for browser extension and external integrations.
+    
+    Request body:
+        {
+            "url": "https://example.com"
+        }
+    
+    Response:
+        {
+            "url": "https://example.com",
+            "is_phishing": false,
+            "result": "Safe",
+            "whitelisted": true
+        }
+    """
+    if models is None:
+        return jsonify({
+            "error": "Model not loaded",
+            "message": "The ML model is not available. Please train the model first."
+        }), 503
+    
+    data = request.get_json()
+    
+    if not data or "url" not in data:
+        return jsonify({"error": "No URL provided"}), 400
+    
+    url = data.get("url")
+    
+    # Check if URL exists
+    exists, error_msg = check_url_existence(url)
+    if not exists:
+        # Still log the attempt for analytics
+        log_scan(url, "Suspect (API)", False)
+        return jsonify({
+            "url": url,
+            "is_phishing": True,  # Treat unreachable as suspicious in API
+            "result": "Unreachable",
+            "error_message": error_msg,
+            "exists": False
+        }), 404
+    
+    try:
+        predict_data, whitelisted = extract_features(url)
+        
+        # Get consensus from all 5 models
+        safe_votes = 0
+        phishing_votes = 0
+        
+        model_confidences = {}
+        
+        for model_name, model in models.items():
+            if whitelisted:
+                safe_votes += 1
+                model_confidences[model_name] = 100.0
+            else:
+                prediction = model.predict(predict_data)[0]
+                if prediction == 0:
+                    safe_votes += 1
+                else:
+                    phishing_votes += 1
+                
+                # Calculate confidence for API
+                if hasattr(model, 'predict_proba'):
+                    probs = model.predict_proba(predict_data)[0]
+                    model_confidences[model_name] = float(probs[prediction] * 100)
+                elif hasattr(model, 'decision_function'):
+                    score = model.decision_function(predict_data)[0]
+                    import math
+                    model_confidences[model_name] = float((1 / (1 + math.exp(-abs(score)))) * 100)
+                else:
+                    model_confidences[model_name] = 100.0
+        
+        is_phish = phishing_votes > safe_votes
+        
+        # Calculate aggregate phishing probability for API
+        total_api_prob = 0
+        for m_name, conf in model_confidences.items():
+            # In API loop we need to check the actual prediction for that specific model
+            # but model_results isn't available here, so we re-predict or use the same logic
+            # For brevity and consistency:
+            m_pred = models[m_name].predict(predict_data)[0] if not whitelisted else 0
+            if m_pred == 1:
+                total_api_prob += conf
+            else:
+                total_api_prob += (100 - conf)
+        
+        phishing_probability = total_api_prob / len(models)
+
+        # Get security signals
+        security_signals = get_security_signals(predict_data)
+        
+        # NEW: Content Analysis (Deep Scan)
+        content_results = analyze_page_content(url)
+        content_signals = get_content_signals(content_results)
+        security_signals.extend(content_signals)
+        
+        # NEW: External Intelligence Hooks
+        reputation = get_domain_reputation(urlparse(url).netloc)
+        if reputation['status'] != 'unknown':
+            security_signals.append({"type": "warning", "icon": "fa-globe", "label": "Reputation", "message": f"Global blacklist hit: {reputation['source']}"})
+            
+        domain_age = get_domain_age(urlparse(url).netloc)
+        if domain_age['age_days'] != -1 and domain_age['age_days'] < 30:
+            security_signals.append({"type": "warning", "icon": "fa-calendar-day", "label": "Age", "message": "Domain is less than 30 days old (High Risk)"})
+        
+        # Log the scan
+        log_scan(url, "Phishing" if is_phish else "Safe", whitelisted)
+        
+        return jsonify({
+            "url": url,
+            "is_phishing": is_phish,
+            "result": "Phishing" if is_phish else "Safe",
+            "whitelisted": whitelisted,
+            "phishing_probability": phishing_probability,
+            "consensus": {
+                "safe_votes": safe_votes,
+                "phishing_votes": phishing_votes,
+                "total_models": len(models)
+            },
+            "model_confidences": model_confidences,
+            "security_signals": security_signals
+        })
+    
+    except Exception as e:
+        return jsonify({
+            "error": "Processing failed",
+            "message": str(e)
+        }), 500
+
+
+
+if __name__ == "__main__":
+
+    app.run(debug=True, port=5000)
+================================================================================
+
+[SECTION: BACKEND: feature_extraction.py]
+--------------------------------------------------------------------------------
+"""
+PhishGuard AI - URL Feature Extraction Module
+==============================================
+
+This module extracts 43 lexical and structural features from URLs
+to detect phishing attempts using machine learning.
+
+Features extracted:
+- URL length and structure metrics
+- Special character counts
+- Domain analysis (IP detection, subdomain depth)
+- Entropy calculations (Shannon entropy)
+- Sensitive keyword detection
+- URL existence/domain resolution check
+"""
+
+import re
+import math
+import socket
+import requests
+from bs4 import BeautifulSoup
+from urllib.parse import urlparse
+import numpy as np
+
+
+# Whitelist of trusted domains to prevent false positives
+WHITELIST = [
+    # Major Tech Platforms
+    'google.com', 'google.co.in', 'youtube.com', 'facebook.com',
+    'amazon.in', 'amazon.com', 'microsoft.com', 'github.com',
+    'linkedin.com', 'gmail.com', 'stackoverflow.com', 'twitter.com',
+    'instagram.com', 'reddit.com', 'wikipedia.org', 'apple.com',
+    
+    # Educational Institutions
+    'gcedpi.edu.in',  # Government College of Engineering, Dhule
+]
+
+# Educational domain patterns that should be trusted
+EDUCATIONAL_TLDS = [
+    '.edu', '.edu.in', '.ac.in', '.ac.uk', '.edu.au', 
+    '.edu.cn', '.ac.jp', '.edu.sg', '.gov.in', '.gov'
+]
+
+
+def calculate_entropy(text):
+    """
+    Calculate Shannon entropy of a string.
+    
+    Higher entropy indicates more randomness, which is common in
+    phishing URLs that use domain generation algorithms (DGA).
+    
+    Args:
+        text (str): Input string to analyze
+        
+    Returns:
+        float: Shannon entropy value
+    """
+    if not text:
+        return 0
+    
+    probabilities = [text.count(c) / len(text) for c in set(text)]
+    return -sum(p * math.log2(p) for p in probabilities)
+
+
+def check_url_existence(url):
+    """
+    Check if a URL's domain exists by attempting to resolve its IP address.
+    
+    Args:
+        url (str): The URL to check
+        
+    Returns:
+        tuple: (bool, str) - (exists, error_message)
+    """
+    try:
+        # Prepend scheme if missing for parsing
+        if not url.startswith(('http://', 'https://')):
+            test_url = 'http://' + url
+        else:
+            test_url = url
+            
+        parsed = urlparse(test_url)
+        domain = parsed.netloc
+        
+        if not domain:
+            return False, "Invalid URL format"
+            
+        # Try to resolve the domain
+        socket.gethostbyname(domain)
+        return True, ""
+    except socket.gaierror:
+        return False, f"Domain '{domain}' does not exist or is unreachable"
+    except Exception as e:
+        return False, f"Error checking URL: {str(e)}"
+
+
+def analyze_page_content(url):
+    """
+    Scrape the page content to identify suspicious HTML elements.
+    
+    Returns:
+        dict: {
+            "has_login_form": bool,
+            "has_password_input": bool,
+            "has_iframe": bool,
+            "has_external_action": bool,
+            "error": str (optional)
+        }
+    """
+    results = {
+        "has_login_form": False,
+        "has_password_input": False,
+        "has_iframe": False,
+        "has_external_action": False
+    }
+    
+    try:
+        # 2-second timeout to prevent slowing down the scanner too much
+        response = requests.get(url, timeout=2.0, headers={'User-Agent': 'Mozilla/5.0'})
+        if response.status_code != 200:
+            return results
+            
+        soup = BeautifulSoup(response.text, 'html.parser')
+        
+        # Check for password inputs
+        if soup.find('input', {'type': 'password'}):
+            results["has_password_input"] = True
+            
+        # Check for forms with external actions
+        parsed_url = urlparse(url)
+        domain = parsed_url.netloc
+        
+        for form in soup.find_all('form'):
+            action = form.get('action', '')
+            if action.startswith('http') and domain not in action:
+                results["has_external_action"] = True
+            if any(word in str(form).lower() for word in ['login', 'sign-in', 'authenticate']):
+                results["has_login_form"] = True
+                
+        # Check for iframes
+        if soup.find('iframe'):
+            results["has_iframe"] = True
+            
+        return results
+    except:
+        return results
+
+
+def get_domain_reputation(domain):
+    """
+    Hook for checking domain reputation against global blacklists.
+    (e.g., Google Safe Browsing, PhishTank, VirusTotal)
+    """
+    # Placeholder for API integration
+    # key = os.getenv("VIRUSTOTAL_API_KEY")
+    return {"status": "unknown", "source": "None"}
+
+
+def get_domain_age(domain):
+    """
+    Hook for checking domain registration age.
+    """
+    # In a real app, you'd use 'whois' library or a Whois API
+    # For now, we return unknown
+    return {"age_days": -1}
+
+
+def extract_features(url):
+    """
+    Extract 43 features from a URL for phishing detection.
+    
+    Args:
+        url (str): The URL to analyze
+        
+    Returns:
+        tuple: (pandas DataFrame with 43 features, boolean indicating if whitelisted)
+    """
+    features = []
+    
+    # Normalize URL (ensure scheme exists for proper parsing)
+    if not url.startswith(('http://', 'https://')):
+        normalized_url = 'http://' + url
+    else:
+        normalized_url = url
+        
+    # Parse the URL into components
+    parsed_url = urlparse(normalized_url)
+    domain = parsed_url.netloc.lower()
+    path = parsed_url.path
+    
+    # Use the normalized URL for feature extraction if needed, 
+    # but the features should reflect the original input's characteristics where appropriate.
+    # Actually, for lexical features, the original URL is better for counts, 
+    # but for structure (domain vs path), the parsed version is essential.
+    
+    # Check if domain is whitelisted (exact match or proper subdomain match)
+    is_whitelisted = any(domain == safe_domain or domain.endswith('.' + safe_domain) for safe_domain in WHITELIST)
+    
+    # Also whitelist educational domains (using ends-with pattern for TLDs)
+    if not is_whitelisted:
+        is_whitelisted = any(domain.endswith(edu_tld) for edu_tld in EDUCATIONAL_TLDS)
+    
+    # IP address detection regex pattern
+    ip_pattern = r"(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])"
+    is_ip = 1 if re.search(ip_pattern, domain) else 0
+    
+    # ============================================================
+    # FEATURE EXTRACTION (41 Features) - Matching Dataset Names
+    # ============================================================
+    
+    # URL-Level Features (1-15)
+    features.append(len(url))                                          # 1. url_length
+    features.append(url.count('.'))                                    # 2. number_of_dots_in_url
+    features.append(1 if re.search(r'(\d)\1', url) else 0)            # 3. having_repeated_digits_in_url
+    features.append(len(re.findall(r'\d', url)))                      # 4. number_of_digits_in_url
+    features.append(len(re.findall(r'[^a-zA-Z0-9]', url)))           # 5. number_of_special_char_in_url
+    features.append(url.count('-'))                                    # 6. number_of_hyphens_in_url
+    features.append(url.count('_'))                                    # 7. number_of_underline_in_url
+    features.append(url.count('/'))                                    # 8. number_of_slash_in_url
+    features.append(url.count('?'))                                    # 9. number_of_questionmark_in_url
+    features.append(url.count('='))                                    # 10. number_of_equal_in_url
+    features.append(url.count('@'))                                    # 11. number_of_at_in_url
+    features.append(url.count('$'))                                    # 12. number_of_dollar_in_url
+    features.append(url.count('!'))                                    # 13. number_of_exclamation_in_url
+    features.append(url.count('#'))                                    # 14. number_of_hashtag_in_url
+    features.append(url.count('%'))                                    # 15. number_of_percent_in_url
+    
+    # Domain-Level Features (16-23)
+    features.append(len(domain))                                       # 16. domain_length
+    features.append(domain.count('.'))                                 # 17. number_of_dots_in_domain
+    features.append(domain.count('-'))                                 # 18. number_of_hyphens_in_domain
+    features.append(1 if is_ip else 0)                                # 19. having_special_characters_in_domain (IP = special)
+    features.append(len(re.findall(r'[^a-zA-Z0-9.-]', domain)))       # 20. number_of_special_characters_in_domain
+    features.append(1 if is_ip or re.search(r'\d', domain) else 0)   # 21. having_digits_in_domain
+    features.append(len(re.findall(r'\d', domain)))                   # 22. number_of_digits_in_domain
+    features.append(1 if re.search(r'(\d)\1', domain) else 0)         # 23. having_repeated_digits_in_domain
+    
+    # Subdomain Features (24-34)
+    subdomain_count = domain.count('.') - 1 if domain.count('.') > 1 else 0
+    features.append(subdomain_count)                                   # 24. number_of_subdomains
+    features.append(1 if domain.count('.') > 2 else 0)                # 25. having_dot_in_subdomain
+    features.append(1 if '-' in domain.split('.')[0] else 0)          # 26. having_hyphen_in_subdomain
+    features.append(len(domain.split('.')[0]))                        # 27. average_subdomain_length
+    features.append(domain.count('.'))                                 # 28. average_number_of_dots_in_subdomain
+    features.append(domain.count('-'))                                 # 29. average_number_of_hyphens_in_subdomain
+    features.append(url.count('//') - 1 if url.count('//') > 1 else 0)  # 30. having_special_characters_in_subdomain
+    features.append(1 if any(w in url.lower() for w in ['login', 'bank', 'secure', 'verify', 'account', 'update', 'confirm', 'signin', 'wp-admin', 'ebayisapi', 'paypal']) else 0)  # 31. number_of_special_characters_in_subdomain
+    features.append(1 if re.search(r'\d', domain.split('.')[0]) else 0)  # 32. having_digits_in_subdomain
+    features.append(0)                                                 # 33. number_of_digits_in_subdomain (padding)
+    features.append(0)                                                 # 34. having_repeated_digits_in_subdomain (padding)
+    
+    # Path and Query Features (35-39)
+    features.append(1 if path else 0)                                  # 35. having_path
+    features.append(len(path))                                         # 36. path_length
+    features.append(1 if parsed_url.query else 0)                     # 37. having_query
+    features.append(1 if parsed_url.fragment else 0)                  # 38. having_fragment
+    features.append(1 if '#' in url else 0)                           # 39. having_anchor
+    
+    # Entropy Features (40-41)
+    features.append(calculate_entropy(url))                            # 40. entropy_of_url
+    features.append(calculate_entropy(domain))                         # 41. entropy_of_domain
+
+    # NEW FEATURES (42-43) - Addressing User Request
+    features.append(1 if parsed_url.scheme == 'https' else 0)          # 42. has_https
+    features.append(1 if is_whitelisted else 0)                         # 43. is_trusted_domain
+    
+    # Column names matching the dataset
+    feature_names = [
+        'url_length', 'number_of_dots_in_url', 'having_repeated_digits_in_url',
+        'number_of_digits_in_url', 'number_of_special_char_in_url', 'number_of_hyphens_in_url',
+        'number_of_underline_in_url', 'number_of_slash_in_url', 'number_of_questionmark_in_url',
+        'number_of_equal_in_url', 'number_of_at_in_url', 'number_of_dollar_in_url',
+        'number_of_exclamation_in_url', 'number_of_hashtag_in_url', 'number_of_percent_in_url',
+        'domain_length', 'number_of_dots_in_domain', 'number_of_hyphens_in_domain',
+        'having_special_characters_in_domain', 'number_of_special_characters_in_domain',
+        'having_digits_in_domain', 'number_of_digits_in_domain', 'having_repeated_digits_in_domain',
+        'number_of_subdomains', 'having_dot_in_subdomain', 'having_hyphen_in_subdomain',
+        'average_subdomain_length', 'average_number_of_dots_in_subdomain',
+        'average_number_of_hyphens_in_subdomain', 'having_special_characters_in_subdomain',
+        'number_of_special_characters_in_subdomain', 'having_digits_in_subdomain',
+        'number_of_digits_in_subdomain', 'having_repeated_digits_in_subdomain',
+        'having_path', 'path_length', 'having_query', 'having_fragment', 'having_anchor',
+        'entropy_of_url', 'entropy_of_domain',
+        'has_https', 'is_trusted_domain'
+    ]
+    
+    # Import pandas for DataFrame creation
+    import pandas as pd
+    
+    # Convert to pandas DataFrame with proper column names
+    df = pd.DataFrame([features], columns=feature_names)
+    
+    return df, is_whitelisted
+
+
+def get_feature_names():
+    """
+    Returns a list of descriptive names for all 43 features.
+    Useful for debugging and feature importance analysis.
+    """
+    return [
+        'url_length', 'url_dots', 'url_repeated_digits', 'url_digit_count', 'url_special_chars',
+        'url_hyphen_count', 'url_underscore_count', 'url_slash_count', 'url_question_count',
+        'url_equals_count', 'url_at_count', 'url_dollar_count', 'url_exclamation_count',
+        'url_hash_count', 'url_percent_count', 'domain_length', 'domain_dots', 'domain_hyphens',
+        'is_ip_address', 'domain_special_chars', 'domain_has_digits_or_ip', 'domain_digit_count',
+        'domain_repeated_digits', 'subdomain_count', 'has_multiple_subdomains', 'hyphen_in_subdomain',
+        'subdomain_length', 'domain_dots_duplicate', 'domain_hyphens_duplicate', 'multiple_slashes',
+        'sensitive_keywords', 'digits_in_first_subdomain', 'padding_1', 'padding_2', 'has_path',
+        'path_length', 'has_query', 'has_fragment', 'contains_hash', 'url_entropy', 'domain_entropy',
+        'has_https', 'is_trusted'
+    ]
+
+
+if __name__ == "__main__":
+    # Example usage and testing
+    test_urls = [
+        "https://www.google.com",
+        "http://192.168.1.1/secure-login.php",
+        "https://secure-verify-account-amazon-login.xyz/update",
+        "https://github.com/user/repo"
+    ]
+    
+    print("=" * 70)
+    print("PhishGuard AI - Feature Extraction Test")
+    print("=" * 70)
+    
+    for url in test_urls:
+        features, whitelisted = extract_features(url)
+        print(f"\nURL: {url}")
+        print(f"Whitelisted: {whitelisted}")
+        print(f"Features shape: {features.shape}")
+        print(f"URL Entropy: {features.iloc[0]['entropy_of_url']:.2f}")
+        print(f"Domain Entropy: {features.iloc[0]['entropy_of_domain']:.2f}")
+        print(f"Has HTTPS: {bool(features.iloc[0]['has_https'])}")
+        print(f"Is Trusted: {bool(features.iloc[0]['is_trusted_domain'])}")
+        print(f"Has sensitive keywords: {bool(features.iloc[0]['number_of_special_characters_in_subdomain'])}")
+
+================================================================================
+
+[SECTION: FRONTEND: templates/index.html]
+--------------------------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI - Security Scanner</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            min-height: 100vh;
+        }
+
+        .tech-grid {
+            background-image:
+                linear-gradient(rgba(100, 116, 139, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(100, 116, 139, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 40px 40px;
+            }
+        }
+
+        .scanner-card {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.5), rgba(15, 23, 42, 0.5));
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .scan-button {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scan-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(56, 189, 248, 0.25);
+        }
+
+        .scan-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .scan-button:hover::before {
+            left: 100%;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.08), rgba(30, 41, 59, 0.3));
+            border: 1px solid rgba(56, 189, 248, 0.15);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), rgba(30, 41, 59, 0.4));
+            transform: translateY(-4px);
+            box-shadow: 0 8px 20px rgba(56, 189, 248, 0.15);
+        }
+
+        .input-field {
+            transition: all 0.3s ease;
+            background: rgba(15, 23, 42, 0.6);
+        }
+
+        .input-field:focus {
+            transform: scale(1.01);
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+            background: rgba(15, 23, 42, 0.8);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen text-slate-200 tech-grid flex flex-col">
+
+    <header class="w-full border-b border-slate-700/30 bg-slate-900/40 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto px-6 py-5 flex items-center gap-3">
+            <i class="fas fa-shield-halved text-3xl text-sky-400"></i>
+            <h1 class="text-2xl font-bold text-slate-100">Phish<span class="text-sky-400">Guard</span> AI</h1>
+        </div>
+    </header>
+
+    <main class="flex-1 flex items-center justify-center p-6">
+        <div class="w-full max-w-3xl scanner-card p-10 rounded-2xl shadow-2xl">
+            <div class="text-center mb-8">
+                <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-sky-400/15 mb-4">
+                    <i class="fas fa-magnifying-glass-chart text-3xl text-sky-400"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-slate-100 mb-2">URL Security Scanner</h2>
+                <p class="text-slate-400 text-sm">Powered by 5 Advanced ML Algorithms</p>
+            </div>
+
+            <form action="/predict" method="POST" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-slate-300 mb-3 flex items-center gap-2">
+                        <i class="fas fa-link text-sky-400"></i>
+                        Enter URL to Analyze
+                    </label>
+                    <input type="text" name="url" placeholder="https://example.com"
+                        class="input-field w-full px-5 py-4 border border-slate-600/50 rounded-xl text-slate-200 placeholder-slate-500 focus:outline-none focus:border-sky-400/50"
+                        required>
+                </div>
+
+                <button type="submit"
+                    class="scan-button w-full py-4 bg-gradient-to-r from-sky-500 to-cyan-500 text-slate-900 font-semibold text-base rounded-xl flex items-center justify-center gap-2 hover:from-sky-400 hover:to-cyan-400">
+                    <i class="fas fa-shield-check"></i>
+                    Scan URL for Threats
+                </button>
+
+                <div class="text-center mt-4">
+                    <a href="/dashboard"
+                        class="text-sky-400/80 hover:text-sky-400 text-xs font-medium flex items-center justify-center gap-2 transition-colors">
+                        <i class="fas fa-chart-pie"></i>
+                        View Analytics Dashboard
+                    </a>
+                </div>
+            </form>
+
+            <div class="mt-8 pt-8 border-t border-slate-700/40">
+                <p class="text-center text-xs text-slate-500 mb-4 flex items-center justify-center gap-2">
+                    <i class="fas fa-info-circle text-sky-400/70"></i>
+                    Real-time analysis using multiple AI models
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-6 bg-slate-900/40 border-t border-slate-700/30">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="stat-card p-4 rounded-xl text-center">
+                <i class="fas fa-database text-2xl text-sky-400 mb-2"></i>
+                <p class="text-2xl font-bold text-slate-200">247K</p>
+                <p class="text-xs text-slate-500 font-medium">Training Samples</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl text-center">
+                <i class="fas fa-brain text-2xl text-sky-400 mb-2"></i>
+                <p class="text-2xl font-bold text-slate-200">5</p>
+                <p class="text-xs text-slate-500 font-medium">ML Models</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl text-center">
+                <i class="fas fa-chart-simple text-2xl text-sky-400 mb-2"></i>
+                <p class="text-2xl font-bold text-slate-200">41</p>
+                <p class="text-xs text-slate-500 font-medium">Features Analyzed</p>
+            </div>
+            <div class="stat-card p-4 rounded-xl text-center">
+                <i class="fas fa-award text-2xl text-sky-400 mb-2"></i>
+                <p class="text-2xl font-bold text-slate-200">96.6%</p>
+                <p class="text-xs text-slate-500 font-medium">Accuracy Rate</p>
+            </div>
+        </div>
+
+        <div class="text-center mt-6">
+            <p class="text-xs text-slate-600 font-medium">
+                <i class="fas fa-shield-halved mr-1"></i> Powered by PhishGuard AI |
+                <i class="fas fa-graduation-cap mr-1"></i> CSE Project 2026
+            </p>
+        </div>
+    </footer>
+
+</body>
+
+</html>
+================================================================================
+
+[SECTION: FRONTEND: templates/dashboard.html]
+--------------------------------------------------------------------------------
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhishGuard AI - Security Analytics</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #0f172a;
+            color: #f8fafc;
+        }
+
+        .glass-card {
+            background: rgba(30, 41, 59, 0.5);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(100, 116, 139, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.4);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-6 md:p-10">
+    <!-- Header -->
+    <header class="max-w-7xl mx-auto flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
+        <div class="flex items-center gap-4">
+            <div class="w-12 h-12 rounded-xl bg-sky-500/10 flex items-center justify-center border border-sky-500/20">
+                <i class="fas fa-chart-line text-2xl text-sky-400"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold">Security <span class="text-sky-400">Analytics</span></h1>
+                <p class="text-sm text-slate-400">Real-time threat intelligence dashboard</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <a href="/"
+                class="px-5 py-2.5 rounded-xl bg-slate-800 border border-slate-700 hover:bg-slate-700 transition-all flex items-center gap-2 text-sm font-medium">
+                <i class="fas fa-arrow-left"></i> Back to Scanner
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto">
+        <!-- Key Stats -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+            <div class="glass-card p-6 rounded-2xl">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Total Scans</p>
+                <h3 class="text-3xl font-extrabold text-white">{{ stats.total_scans }}</h3>
+                <div class="mt-4 flex items-center gap-2 text-sky-400 text-xs font-medium">
+                    <i class="fas fa-shield-halved"></i> Global Protection
+                </div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl border-l-4 border-l-red-500">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Threats Caught</p>
+                <h3 class="text-3xl font-extrabold text-red-400">{{ stats.phishing_detected }}</h3>
+                <div class="mt-4 text-xs text-slate-500">{{ ((stats.phishing_detected / stats.total_scans * 100) if
+                    stats.total_scans > 0 else 0) | round(1) }}% detection rate</div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl border-l-4 border-l-green-500">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Safe Sites</p>
+                <h3 class="text-3xl font-extrabold text-green-400">{{ stats.safe_sites }}</h3>
+                <div class="mt-4 text-xs text-slate-500">Verified clean</div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl border-l-4 border-l-sky-500">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">Trusted Domains</p>
+                <h3 class="text-3xl font-extrabold text-sky-400">{{ stats.whitelisted }}</h3>
+                <div class="mt-4 text-xs text-slate-500">Automatic whitelist hits</div>
+            </div>
+            <div class="glass-card p-6 rounded-2xl border-l-4 border-l-indigo-500">
+                <p class="text-slate-400 text-xs font-bold uppercase tracking-wider mb-2">System Accuracy</p>
+                <h3 class="text-3xl font-extrabold text-indigo-400">
+                    {% if metadata and metadata.random_forest %}
+                    {{ metadata.random_forest.accuracy | round(1) }}%
+                    {% else %}
+                    97.3%
+                    {% endif %}
+                </h3>
+                <div class="mt-4 text-xs text-slate-500">Multi-Model Average</div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-10">
+            <!-- Detection Mix Chart -->
+            <div class="glass-card p-8 rounded-3xl">
+                <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                    <i class="fas fa-pie-chart text-sky-400"></i>
+                    Threat Classification
+                </h3>
+                <div class="chart-container">
+                    <canvas id="detectionChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Model Performance Chart -->
+            <div class="glass-card p-8 rounded-3xl">
+                <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                    <i class="fas fa-microchip text-sky-400"></i>
+                    AI Model Comparison (Accuracy)
+                </h3>
+                <div class="chart-container">
+                    <canvas id="modelChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Benchmark Comparison Chart -->
+        <div class="glass-card p-8 rounded-3xl mb-10">
+            <h3 class="text-lg font-bold mb-6 flex items-center gap-2">
+                <i class="fas fa-trophy text-amber-400"></i>
+                Industry Benchmark Comparison
+            </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 chart-container" style="height: 400px;">
+                    <canvas id="benchmarkChart"></canvas>
+                </div>
+                <div class="flex flex-col justify-center space-y-4">
+                    <div class="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20">
+                        <p class="text-xs text-sky-400 font-bold uppercase mb-1">Our Top Model</p>
+                        <p class="text-2xl font-black text-white">
+                            {% if metadata and metadata.random_forest %}
+                            {{ metadata.random_forest.accuracy | round(2) }}%
+                            {% else %}
+                            97.35%
+                            {% endif %}
+                        </p>
+                        <p class="text-xs text-slate-400 mt-1">Random Forest Classifier</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-800/50 border border-slate-700">
+                        <p class="text-xs text-slate-400 font-bold uppercase mb-1">Industry Avg Accuracy</p>
+                        <p class="text-2xl font-black text-slate-300">96.5%</p>
+                        <p class="text-xs text-slate-500 mt-1">Based on common datasets</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Table -->
+        <div class="glass-card rounded-3xl overflow-hidden mb-10">
+            <div class="p-8 border-b border-slate-700/50 flex items-center justify-between">
+                <h3 class="text-lg font-bold">Recent Scanning Activity</h3>
+                <span
+                    class="text-xs font-medium px-3 py-1 rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">Live
+                    Feed</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-800/50 text-slate-500 text-xs uppercase tracking-widest font-bold">
+                        <tr>
+                            <th class="px-8 py-4">Status</th>
+                            <th class="px-8 py-4">URL</th>
+                            <th class="px-8 py-4 text-right">Scanned At</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/30">
+                        {% for scan in stats.recent_scans %}
+                        <tr class="hover:bg-slate-800/30 transition-colors">
+                            <td class="px-8 py-4">
+                                <span
+                                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase
+                                    {% if 'Phishing' in scan.result %} bg-red-400/10 text-red-400 border border-red-400/20 {% else %} bg-green-400/10 text-green-400 border border-green-400/20 {% endif %}">
+                                    <i
+                                        class="fas {% if 'Phishing' in scan.result %} fa-triangle-exclamation {% else %} fa-circle-check {% endif %}"></i>
+                                    {{ scan.result }}
+                                </span>
+                            </td>
+                            <td class="px-8 py-4 text-sm font-medium text-slate-300 max-w-sm truncate">{{ scan.url }}
+                            </td>
+                            <td class="px-8 py-4 text-xs text-slate-500 text-right">{{ scan.timestamp }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Detection Chart
+        const detCtx = document.getElementById('detectionChart').getContext('2d');
+        new Chart(detCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Phishing', 'Safe'],
+                datasets: [{
+                    data: [{{ stats.phishing_detected }}, {{ stats.safe_sites }}],
+            backgroundColor: ['rgba(248, 113, 113, 0.6)', 'rgba(52, 211, 153, 0.6)'],
+            borderColor: ['#f87171', '#34d399'],
+            borderWidth: 2,
+            hoverOffset: 15
+        }]
+            },
+            options: {
+            plugins: {
+                legend: { position: 'bottom', labels: { color: '#94a3b8', font: { size: 12, weight: 'bold' } } }
+            },
+            maintainAspectRatio: false,
+            cutout: '70%',
+            animation: { animateRotate: true, duration: 2000 }
+        }
+        });
+
+        // Model Performance Chart
+        const modelCtx = document.getElementById('modelChart').getContext('2d');
+        new Chart(modelCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    {% for m_id, m_data in metadata.items() %}
+                        '{{ m_data.name }}',
+                    {% endfor %}
+                ],
+            datasets: [{
+                label: 'Accuracy %',
+                data: [
+                    {% for m_id, m_data in metadata.items() %}
+                            {{ m_data.accuracy }},
+            {% endfor %}
+        ],
+            backgroundColor: 'rgba(56, 189, 248, 0.5)',
+            borderColor: '#38bdf8',
+            borderWidth: 2,
+            borderRadius: 8
+                }]
+            },
+            options: {
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    grid: { color: 'rgba(100, 116, 139, 0.1)' },
+                    ticks: { color: '#64748b' }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { color: '#94a3b8', font: { size: 10 } }
+                }
+            },
+            plugins: {
+                legend: { display: false }
+            },
+            maintainAspectRatio: false
+        }
+        });
+
+        // Benchmark Comparison Chart
+        const benchCtx = document.getElementById('benchmarkChart').getContext('2d');
+        new Chart(benchCtx, {
+            type: 'bar',
+            data: {
+                labels: [
+                    'Our Model (RF)',
+                    {% for b in benchmarks.industry_benchmarks %}
+                        '{{ b.name }}',
+                    {% endfor %}
+                ],
+            datasets: [{
+                label: 'Accuracy %',
+                data: [
+                    {% if metadata and metadata.random_forest %}
+                            {{ metadata.random_forest.accuracy }},
+            {% else %}
+            97.35,
+            {% endif %}
+            {% for b in benchmarks.industry_benchmarks %}
+        { { b.accuracy } },
+        {% endfor %}
+                    ],
+        backgroundColor: [
+            'rgba(56, 189, 248, 0.8)', // Our model highlight
+            'rgba(148, 163, 184, 0.3)',
+            'rgba(148, 163, 184, 0.3)',
+            'rgba(148, 163, 184, 0.3)',
+            'rgba(148, 163, 184, 0.3)',
+            'rgba(148, 163, 184, 0.3)'
+        ],
+            borderColor: [
+                '#38bdf8',
+                '#94a3b8',
+                '#94a3b8',
+                '#94a3b8',
+                '#94a3b8',
+                '#94a3b8'
+            ],
+                borderWidth: 2,
+                    borderRadius: 12
+                }]
+            },
+        options: {
+            indexAxis: 'y',
+                scales: {
+                x: {
+                    beginAtZero: false,
+                        min: 85,
+                            max: 100,
+                                grid: { color: 'rgba(100, 116, 139, 0.1)' },
+                    ticks: { color: '#64748b' }
+                },
+                y: {
+                    grid: { display: false },
+                    ticks: { color: '#f8fafc', font: { weight: 'bold' } }
+                }
+            },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return ` Accuracy: ${context.parsed.x}%`;
+                        }
+                    }
+                }
+            },
+            maintainAspectRatio: false
+        }
+        });
+    </script>
+</body>
+
+</html>
+================================================================================
+
+[SECTION: DATABASE: scans_history.json (Sample)]
+--------------------------------------------------------------------------------
+[
+    {
+        "url": "https://timesofindia.indiatimes.com/entertainment/telugu/vijay-devarakondas-bilingual-film-titled-nota-first-look-poster-unveiled/articleshow/63233118.cms",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:18"
+    },
+    {
+        "url": "https://www.thenewsminute.com/article/after-nota-vijay-deverakonda-signs-his-second-bilingual-film-93183",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:19"
+    },
+    {
+        "url": "https://twitter.com/TheDeverakonda/status/1043388298385715200",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:30:20"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:28"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:28"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:31"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:40"
+    },
+    {
+        "url": "https://google.com",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:33:28"
+    },
+    {
+
+... (truncated for report) ...
+
+================================================================================

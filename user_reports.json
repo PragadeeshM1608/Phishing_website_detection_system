@@ -1,0 +1,12 @@
+[
+    {
+        "url": "www.amazom.com",
+        "type": "false_positive",
+        "timestamp": "2026-02-26 20:25:29"
+    },
+    {
+        "url": "onlinesbi.sbi.bank.in",
+        "type": "false_positive",
+        "timestamp": "2026-02-27 12:45:55"
+    }
+]

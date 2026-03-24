@@ -1,0 +1,54 @@
+======================================================================
+PhishGuard AI - DETAILED TRAINING METRICS
+======================================================================
+
+DATASET INFORMATION
+----------------------------------------------------------------------
+Total URLs: 247950
+Training set: 205,746 samples (after SMOTE balancing)
+Test set: 49,590 samples
+Features analyzed: 41
+
+CLASS DISTRIBUTION
+----------------------------------------------------------------------
+Original Training - Legitimate: 102,873
+Original Training - Phishing: 95,487
+After SMOTE Balance - Both classes: 102,873 each
+
+======================================================================
+MODEL PERFORMANCE
+======================================================================
+
+OVERALL ACCURACY: 96.62%
+
+CONFUSION MATRIX:
+----------------------------------------------------------------------
+                    Predicted
+                    Legitimate    Phishing
+Actual  Legitimate     25,024         644
+        Phishing        1,034      22,888
+
+KEY METRICS:
+----------------------------------------------------------------------
+True Positives (Phishing correctly detected):    22,888
+True Negatives (Legitimate correctly detected):  25,024
+False Positives (Safe marked as phishing):          644  (2.51%)
+False Negatives (Phishing missed):                1,034  (4.32%)
+
+======================================================================
+DETAILED CLASSIFICATION REPORT
+======================================================================
+Class Labels: 0 = Legitimate, 1 = Phishing
+
+              precision    recall  f1-score   support
+
+  Legitimate       0.96      0.97      0.97     25668
+    Phishing       0.97      0.96      0.96     23922
+
+    accuracy                           0.97     49590
+   macro avg       0.97      0.97      0.97     49590
+weighted avg       0.97      0.97      0.97     49590
+
+======================================================================
+Model saved as: Phishing_model.pki
+======================================================================

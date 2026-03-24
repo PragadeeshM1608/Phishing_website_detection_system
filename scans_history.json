@@ -1,0 +1,1112 @@
+[
+    {
+        "url": "https://timesofindia.indiatimes.com/entertainment/telugu/vijay-devarakondas-bilingual-film-titled-nota-first-look-poster-unveiled/articleshow/63233118.cms",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:18"
+    },
+    {
+        "url": "https://www.thenewsminute.com/article/after-nota-vijay-deverakonda-signs-his-second-bilingual-film-93183",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:19"
+    },
+    {
+        "url": "https://twitter.com/TheDeverakonda/status/1043388298385715200",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:30:20"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:28"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:28"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:31"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:30:40"
+    },
+    {
+        "url": "https://google.com",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:33:28"
+    },
+    {
+        "url": "http://192.168.1.1/secure-login.php",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:33:30"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:32"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:32"
+    },
+    {
+        "url": "https://en.wikipedia.org/",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:34:41"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:41"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:41"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:43"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:43"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:44"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:34:45"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:00"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:00"
+    },
+    {
+        "url": "pragadeesh.me",
+        "result": "Unsafe / Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:05"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:05"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:05"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:08"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:08"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:11"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:11"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:17"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:17"
+    },
+    {
+        "url": "https://www.google.com/search?q=one+tamil&oq=one+ta&gs_lcrp=EgZjaHJvbWUqDQgBEAAYgwEYsQMYgAQyBggAEEUYOTINCAEQABiDARixAxiABDIHCAIQABiABDIHCAMQABiABDIHCAQQABiABDIHCAUQABiABDIHCAYQABiABDIHCAcQABiABDIHCAgQABiABDIKCAkQABixAxiABNIBCTU2NTBqMGoxNagCALACAA&sourceid=chrome&ie=UTF-8",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:29"
+    },
+    {
+        "url": "https://www.google.com/webhp?hl=en&ictx=2&sa=X&ved=0ahUKEwiGqK_8mIiTAxXLVmwGHRRbBNkQPQgL",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:33"
+    },
+    {
+        "url": "https://www.google.com/webhp?hl=en&ictx=0&sa=X&ved=0ahUKEwiGqK_8mIiTAxXLVmwGHRRbBNkQpYkNCA0",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:33"
+    },
+    {
+        "url": "https://www.google.com/search?q=one+tamil&oq=one+ta&gs_lcrp=EgZjaHJvbWUqDQgBEAAYgwEYsQMYgAQyBggAEEUYOTINCAEQABiDARixAxiABDIHCAIQABiABDIHCAMQABiABDIHCAQQABiABDIHCAUQABiABDIHCAYQABiABDIHCAcQABiABDIHCAgQABiABDIKCAkQABixAxiABNIBCTU2NTBqMGoxNagCALACAA&sourceid=chrome&ie=UTF-8",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:34"
+    },
+    {
+        "url": "https://accounts.google.com/ServiceLogin?hl=en&passive=true&continue=https://www.google.com/search%3Fq%3Done%2Btamil%26oq%3Done%2Bta%26gs_lcrp%3DEgZjaHJvbWUqDQgBEAAYgwEYsQMYgAQyBggAEEUYOTINCAEQABiDARixAxiABDIHCAIQABiABDIHCAMQABiABDIHCAQQABiABDIHCAUQABiABDIHCAYQABiABDIHCAcQABiABDIHCAgQABiABDIKCAkQABixAxiABNIBCTU2NTBqMGoxNagCALACAA%26sourceid%3Dchrome%26ie%3DUTF-8&ec=futura_srp_og_si_72236_p",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:34"
+    },
+    {
+        "url": "https://support.google.com/websearch/answer/181196?hl=en-IN",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:35"
+    },
+    {
+        "url": "https://www.google.co.in/intl/en/about/products?tab=wh",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:35"
+    },
+    {
+        "url": "https://tamil.oneindia.com/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:45"
+    },
+    {
+        "url": "https://tamil.oneindia.com/news/tamilnadu/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:45"
+    },
+    {
+        "url": "https://tamil.oneindia.com/news/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:45"
+    },
+    {
+        "url": "https://tamil.oneindia.com/news/city/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:45"
+    },
+    {
+        "url": "https://tamil.oneindia.com/news/india/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:45"
+    },
+    {
+        "url": "https://maps.google.com/maps?sca_esv=f2b549a54f9ad480&output=search&q=one+tamil&source=lnms&fbs=ADc_l-aN0CWEZBOHjofHoaMMDiKpaEWjvZ2Py1XXV8d8KvlI3jljrY5CkLlk8Dq3IvwBz-SJyfRX_inP-J3Cs9lQZu9J3QQItR3OEYwLkKzmr7kPOYj2ENE-czfECm5P7Z85TuBhvCv5FyERpVJiCIa-xMSL-I5751GdOpv1RBmPEsEtOWveu3ILDkYmnqdj192AWwabiwpoEARp4DZMPvNT6Q2R5QVeAQ&entry=mc&ved=1t:200715&ictx=111",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:47"
+    },
+    {
+        "url": "https://www.google.com/search?q=one+tamil+mv&sca_esv=f2b549a54f9ad480&ei=NSupaca5CcutseMPlLaRyA0&biw=1536&bih=730&ved=0ahUKEwiGqK_8mIiTAxXLVmwGHRRbBNkQ4dUDCBM&uact=5&oq=one+tamil+mv&gs_lp=Egxnd3Mtd2l6LXNlcnAiDG9uZSB0YW1pbCBtdki8B1AAWOQEcAB4AZABAZgB6AOgAewJqgEHMi0yLjEuMbgBA8gBAPgBAZgCAqACwQTCAgUQABiABMICBRAuGIAEmAMAkgcFMi0xLjGgB8AVsgcFMi0xLjG4B8EEwgcDMi0yyAcLgAgA&sclient=gws-wiz-serp",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:49"
+    },
+    {
+        "url": "https://www.1tamilmv.gk/",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:51"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:51"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:52"
+    },
+    {
+        "url": "https://tamil.oneindia.com/topic/politics",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:53"
+    },
+    {
+        "url": "https://www.facebook.com/oneindiatamil/?locale=ta_IN",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:55"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:35:57"
+    },
+    {
+        "url": "https://www.youtube.com/channel/UCpZBvTbjam0yTrD4HUUWTZw#:~:text=Oneindia%20Tamil%20is%20a%20online,India%20%26%20around%20the%20world.",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:35:58"
+    },
+    {
+        "url": "https://www.youtube.com/channel/UCpZBvTbjam0yTrD4HUUWTZw",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:36:00"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:00"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:00"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/discover/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:06"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/search/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:07"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/forums/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:07"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/lostpassword/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:08"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/login/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:08"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:08"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/leaderboard/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:08"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/forums/forum/9-tamil-language/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:09"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/forums/forum/22-telugu-language/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:10"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/forums/forum/56-hindi-language/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:10"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php?/forums/forum/34-malayalam-language/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:10"
+    },
+    {
+        "url": "https://www.1tamilmv.gs/index.php",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:36:10"
+    },
+    {
+        "url": "https://gcesalem.edu.in/",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:50:45"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:50:45"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:50:45"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:08"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:09"
+    },
+    {
+        "url": "vit.org.in",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:30"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:30"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:30"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:37"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:37"
+    },
+    {
+        "url": "vit.edu.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:51:50"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:50"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:51"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:59"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:51:59"
+    },
+    {
+        "url": "vvit.edu.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:52:07"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:07"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:07"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:13"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:13"
+    },
+    {
+        "url": "vvit.ac.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:52:25"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:25"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:25"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:31"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:32"
+    },
+    {
+        "url": "jcet.ac.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:52:52"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:52"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:52"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:59"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:52:59"
+    },
+    {
+        "url": "jet.jcet.edu.in",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:26"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:27"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:27"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:37"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:37"
+    },
+    {
+        "url": "jet.jcet.ac.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 12:53:43"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:43"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:43"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:51"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:51"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:53"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:53:53"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:04"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:04"
+    },
+    {
+        "url": "pragadeesh.me",
+        "result": "Unsafe / Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:08"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:08"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:08"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:10"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:10"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:13"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:13"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:25"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:25"
+    },
+    {
+        "url": "nato.org.us",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:43"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:43"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:44"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:50"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:57:50"
+    },
+    {
+        "url": "https://nato.org.us",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:58:00"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:58:00"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:58:00"
+    },
+    {
+        "url": "https://nato.org.us/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:58:06"
+    },
+    {
+        "url": "https://nato.org.us/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 12:58:06"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:18:24"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:18:24"
+    },
+    {
+        "url": "jiit.ac.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 13:20:21"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:20:21"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:20:21"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:20:44"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:20:44"
+    },
+    {
+        "url": "https://abes.ac.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 13:21:09"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:09"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:09"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:21"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:21"
+    },
+    {
+        "url": "gcedpi.edu.in",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-05 13:21:36"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:36"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:36"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:45"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:21:45"
+    },
+    {
+        "url": "https://alok.in",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:02"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:02"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:03"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:08"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:08"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:12"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:12"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:20"
+    },
+    {
+        "url": "http://localhost:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:22:20"
+    },
+    {
+        "url": "https://l.ead.me/bgZaCn",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:45"
+    },
+    {
+        "url": "https://l.ead.me/bgZaCn",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:45"
+    },
+    {
+        "url": "http://www.qr-code-generator.com/company/legal-notice/",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:47"
+    },
+    {
+        "url": "http://www.qr-code-generator.com/",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:48"
+    },
+    {
+        "url": "https://help.qr-code-generator.com/",
+        "result": "Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:50"
+    },
+    {
+        "url": "https://app.qr-code-generator.com/",
+        "result": "Safe",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:24:50"
+    },
+    {
+        "url": "paypa1.com",
+        "result": "Unsafe / Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:25:25"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:25:25"
+    },
+    {
+        "url": "http://localhost:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-05 13:25:25"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:22:31"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:22:36"
+    },
+    {
+        "url": "http://localhost:5000/dashboard#2b4a4df6-8927-47de-b646-38ce603af53f",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:33"
+    },
+    {
+        "url": "http://localhost:5000/dashboard#2b4a4df6-8927-47de-b646-38ce603af53f",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:33"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:33"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:33"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:53"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:23:54"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:25:40"
+    },
+    {
+        "url": "http://localhost:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-09 11:33:19"
+    },
+    {
+        "url": "https://www.google.com",
+        "result": "Safe",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-11 11:30:13"
+    },
+    {
+        "url": "http://phishing-it.com/login",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-11 11:30:22"
+    },
+    {
+        "url": "http://127.0.0.1:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:42:46"
+    },
+    {
+        "url": "http://127.0.0.1:5000/",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:42:47"
+    },
+    {
+        "url": "http://192.168.1.1/secure-login.php",
+        "result": "Unsafe / Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:43:07"
+    },
+    {
+        "url": "http://127.0.0.1:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:43:08"
+    },
+    {
+        "url": "http://127.0.0.1:5000/predict",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:43:08"
+    },
+    {
+        "url": "http://127.0.0.1:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:43:15"
+    },
+    {
+        "url": "http://127.0.0.1:5000/dashboard",
+        "result": "Suspect (API)",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:43:15"
+    },
+    {
+        "url": "http://192.168.1.1/secure-login.php",
+        "result": "Unsafe / Phishing",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:47:37"
+    },
+    {
+        "url": "https://gcedpi.edu.in/",
+        "result": "Safe / Legitimate",
+        "is_whitelisted": true,
+        "timestamp": "2026-03-17 11:47:55"
+    },
+    {
+        "url": "sssshsh.jsbbw",
+        "result": "Suspect / Unreachable",
+        "is_whitelisted": false,
+        "timestamp": "2026-03-17 11:48:18"
+    }
+]

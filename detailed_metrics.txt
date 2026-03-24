@@ -1,0 +1,58 @@
+Dataset loaded! Total rows: 247950
+
+======================================================================
+DATASET DISTRIBUTION
+======================================================================
+Original class distribution: {0: 102873, 1: 95487}
+Balancing dataset with SMOTE... please wait
+Balanced class distribution: {1: 102873, 0: 102873}
+
+======================================================================
+MODEL TRAINING
+======================================================================
+Training on 41 features using Random Forest...
+
+======================================================================
+MODEL PERFORMANCE METRICS
+======================================================================
+
+[SUCCESS] Overall Accuracy: 96.62%
+
+Confusion Matrix:
+                  Predicted
+                  Legit  Phish
+Actual  Legit     25024    644
+        Phish      1034  22888
+
+======================================================================
+DETAILED CLASSIFICATION REPORT
+======================================================================
+
+Class Labels:
+  0 = Legitimate (Safe URLs)
+  1 = Phishing (Dangerous URLs)
+
+              precision    recall  f1-score   support
+
+  Legitimate       0.96      0.97      0.97     25668
+    Phishing       0.97      0.96      0.96     23922
+
+    accuracy                           0.97     49590
+   macro avg       0.97      0.97      0.97     49590
+weighted avg       0.97      0.97      0.97     49590
+
+
+======================================================================
+KEY METRICS SUMMARY
+======================================================================
+True Positives (Phishing correctly detected):  22888
+True Negatives (Legitimate correctly detected): 25024
+False Positives (Safe marked as phishing):       644 (2.51%)
+False Negatives (Phishing missed):              1034 (4.32%)
+
+======================================================================
+MODEL SAVED
+======================================================================
+[SUCCESS] Phishing_model.pki has been updated successfully!
+======================================================================
+

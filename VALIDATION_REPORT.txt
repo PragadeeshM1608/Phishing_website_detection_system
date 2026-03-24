@@ -1,0 +1,126 @@
+================================================================================
+PhishGuard AI - MODEL VALIDATION TEST
+================================================================================
+
+[1/5] Loading Dataset...
+[OK] Dataset loaded: 247,950 URLs
+[OK] Test set prepared: 49,590 URLs
+  - Legitimate: 25,668
+  - Phishing: 23,922
+
+[2/5] Loading Trained Model...
+[OK] Model loaded successfully
+
+[3/5] Making Predictions on Test Set...
+[OK] Predictions completed for 49,590 URLs
+
+[4/5] Calculating Performance Metrics...
+[OK] Metrics calculated
+
+================================================================================
+VALIDATION RESULTS
+================================================================================
+
+>>> OVERALL ACCURACY: 97.35%
+
+>>> CONFUSION MATRIX:
+                    Predicted
+                    Legitimate    Phishing
+Actual  Legitimate     25,220         448
+        Phishing          865      23,057
+
+>>> DETAILED METRICS:
+  True Positives (Phishing caught):        23,057  (96.38%)
+  True Negatives (Legitimate identified):  25,220  (98.25%)
+  False Positives (Wrong phishing alerts):    448  (1.75%)
+  False Negatives (Missed phishing):          865  (3.62%)
+
+>>> CLASSIFICATION REPORT:
+              precision    recall  f1-score   support
+
+  Legitimate     0.9668    0.9825    0.9746     25668
+    Phishing     0.9809    0.9638    0.9723     23922
+
+    accuracy                         0.9735     49590
+   macro avg     0.9739    0.9732    0.9735     49590
+weighted avg     0.9736    0.9735    0.9735     49590
+
+
+[5/5] Testing Random Sample Predictions...
+================================================================================
+
+Sample 1:
+  Actual: Phishing
+  Predicted: Phishing
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 2:
+  Actual: Phishing
+  Predicted: Legitimate
+  Confidence: 87.0%
+  Status: [X] WRONG
+
+Sample 3:
+  Actual: Legitimate
+  Predicted: Legitimate
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 4:
+  Actual: Legitimate
+  Predicted: Legitimate
+  Confidence: 99.0%
+  Status: [OK] CORRECT
+
+Sample 5:
+  Actual: Legitimate
+  Predicted: Legitimate
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 6:
+  Actual: Phishing
+  Predicted: Phishing
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 7:
+  Actual: Phishing
+  Predicted: Phishing
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 8:
+  Actual: Legitimate
+  Predicted: Legitimate
+  Confidence: 99.0%
+  Status: [OK] CORRECT
+
+Sample 9:
+  Actual: Legitimate
+  Predicted: Legitimate
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+Sample 10:
+  Actual: Phishing
+  Predicted: Phishing
+  Confidence: 100.0%
+  Status: [OK] CORRECT
+
+>>> Sample Accuracy: 9/10 correct (90%)
+
+================================================================================
+VALIDATION VERDICT
+================================================================================
+
+[PASS] EXCELLENT - Model is predicting correctly!
+   Accuracy: 97.35%
+   Correctly Predicted: 48,277 out of 49,590
+   Incorrectly Predicted: 1,313 out of 49,590
+
+================================================================================
+Model validation complete!
+================================================================================
+

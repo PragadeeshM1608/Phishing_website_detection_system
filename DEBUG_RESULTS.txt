@@ -1,0 +1,77 @@
+================================================================================
+PhishGuard AI - Prediction Debug Report
+================================================================================
+
+================================================================================
+URL: https://www.google.com
+================================================================================
+
+Whitelisted: True
+Result: SAFE (Whitelisted - ML model bypassed)
+
+================================================================================
+URL: http://192.168.1.1/secure-login.php
+================================================================================
+
+Whitelisted: False
+
+ML Model Prediction: 0
+Probability [Legit, Phishing]: [0.8100, 0.1900]
+Result: LEGITIMATE (SAFE)
+
+Key Features:
+  URL Length: 35.0
+  Domain Length: 11.0
+  IP Address Detection: 1.0
+  Sensitive Keywords: 1.0
+  URL Entropy: 4.23
+  Domain Entropy: 2.30
+  Number of Dots: 4.0
+  Number of Digits: 8.0
+  Number of Hyphens: 1.0
+
+================================================================================
+URL: https://verify-account-secure-amazon.xyz/login
+================================================================================
+
+Whitelisted: False
+
+ML Model Prediction: 0
+Probability [Legit, Phishing]: [0.5000, 0.5000]
+Result: LEGITIMATE (SAFE)
+
+Key Features:
+  URL Length: 46.0
+  Domain Length: 32.0
+  IP Address Detection: 0.0
+  Sensitive Keywords: 1.0
+  URL Entropy: 4.44
+  Domain Entropy: 4.03
+  Number of Dots: 1.0
+  Number of Digits: 0.0
+  Number of Hyphens: 3.0
+
+================================================================================
+URL: http://paypal-security-update-12345.com
+================================================================================
+
+Whitelisted: False
+
+ML Model Prediction: 1
+Probability [Legit, Phishing]: [0.4100, 0.5900]
+Result: PHISHING (UNSAFE)
+
+Key Features:
+  URL Length: 39.0
+  Domain Length: 32.0
+  IP Address Detection: 0.0
+  Sensitive Keywords: 1.0
+  URL Entropy: 4.37
+  Domain Entropy: 4.24
+  Number of Dots: 1.0
+  Number of Digits: 5.0
+  Number of Hyphens: 3.0
+
+================================================================================
+Debug report saved successfully
+================================================================================

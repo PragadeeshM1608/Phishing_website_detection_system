@@ -1,0 +1,20 @@
+﻿Dataset loaded! Total rows: 247950
+Original class distribution: {0: 102873, 1: 95487}
+Balancing dataset with SMOTE... please wait (this takes a moment).
+Balanced class distribution: {1: 102873, 0: 102873}
+Training on 41 features using Balanced Random Forest...
+
+Success! Balanced Model Accuracy: 96.62%
+
+Detailed Performance (Check the '1' row for Phishing detection):
+              precision    recall  f1-score   support
+
+           0       0.96      0.97      0.97     25668
+           1       0.97      0.96      0.96     23922
+
+    accuracy                           0.97     49590
+   macro avg       0.97      0.97      0.97     49590
+weighted avg       0.97      0.97      0.97     49590
+
+
+Phishing_model.pki has been updated with Balanced Intelligence.

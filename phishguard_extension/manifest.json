@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "PhishGuard AI - Real-Time Protection",
+  "version": "3.0",
+  "description": "AI-powered phishing detection with real-time protection and instant alerts",
+  "permissions": [
+    "tabs",
+    "notifications",
+    "storage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:5000/*",
+    "http://localhost:5000/*",
+    "<all_urls>"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

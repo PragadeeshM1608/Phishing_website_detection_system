@@ -1,0 +1,7 @@
+﻿================================================================================
+PHISHGUARD AI - WHITELIST VERIFICATION TEST
+================================================================================
+
+[PASS] | College Homepage
+   URL: https://gcedpi.edu.in/
+   Expected: Safe | Got: Safe (Whitelisted)

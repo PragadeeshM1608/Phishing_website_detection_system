@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Inspection - Phishing Detection</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background-color: #f4f4f4; }
+        .container { background: white; padding: 30px; border-radius: 10px; box-shadow: 0px 0px 10px rgba(0,0,0,0.1); display: inline-block; }
+        input[type="text"] { width: 350px; padding: 10px; margin: 10px 0; border: 1px solid #ccc; border-radius: 5px; }
+        button { padding: 10px 20px; background-color: #28a745; color: white; border: none; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Phishing Website Detection</h1>
+        <p>Paste the URL you want to check below:</p>
+        
+        <form action="/predict" method="post">
+            <input type="text" name="url" placeholder="e.g., http://192.168.0.1/login.php" required>
+            <br>
+            <button type="submit">Predict Now</button>
+        </form>
+        
+        <br>
+        <a href="/">Back to Home</a>
+    </div>
+</body>
+</html>
